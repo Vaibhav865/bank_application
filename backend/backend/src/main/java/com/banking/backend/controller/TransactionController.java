@@ -1,0 +1,32 @@
+package com.banking.backend.controller;
+
+import com.banking.backend.dto.TransferRequest;
+import com.banking.backend.service.ITransactionService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/transactions")
+@CrossOrigin(origins = "http://localhost:3000")
+public class TransactionController {
+
+    @Autowired
+    private ITransactionService transactionService;
+
+    @PostMapping("/transfer")
+    public ResponseEntity<?> transfer(@RequestBody TransferRequest req){
+        String result = transactionService.transferFunds(
+                req.getFromAccount(), req.getToAccount(),req.getAmount()
+        );
+        return ResponseEntity.ok(Map.of("message", result));
+    }
+
+    @GetMapping("/history")
+    public ResponseEntity<?> history(){
+        return ResponseEntity.ok(transactionService.getAllTransaction());
+    }
+
+}
