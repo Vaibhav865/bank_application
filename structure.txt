@@ -1,0 +1,71 @@
+com.bankapp
+│
+├── config
+│   ├── SecurityConfig.java
+│   ├── JwtAuthenticationFilter.java
+│   ├── JwtService.java
+│   └── CorsConfig.java
+│
+├── controller
+│   ├── AuthController.java
+│   ├── AccountController.java
+│   ├── TransactionController.java
+│   ├── LoanController.java
+│   ├── DashboardController.java
+│   └── UserController.java
+│
+├── service
+│   ├── AuthService.java
+│   ├── AccountService.java
+│   ├── TransactionService.java
+│   ├── LoanService.java
+│   ├── DashboardService.java
+│   └── impl
+│       ├── AuthServiceImpl.java
+│       ├── AccountServiceImpl.java
+│       ├── TransactionServiceImpl.java
+│       ├── LoanServiceImpl.java
+│       └── DashboardServiceImpl.java
+│
+├── repository
+│   ├── UserRepository.java
+│   ├── AccountRepository.java
+│   ├── TransactionRepository.java
+│   └── LoanRepository.java
+│
+├── entity
+│   ├── User.java
+│   ├── Account.java
+│   ├── Transaction.java
+│   └── Loan.java
+│
+├── dto
+│   ├── request
+│   │   ├── LoginRequest.java
+│   │   ├── RegisterRequest.java
+│   │   ├── TransferRequest.java
+│   │   └── LoanRequest.java
+│   │
+│   └── response
+│       ├── LoginResponse.java
+│       ├── DashboardResponse.java
+│       ├── TransactionResponse.java
+│       └── LoanResponse.java
+│
+├── exception
+│   ├── GlobalExceptionHandler.java
+│   ├── ResourceNotFoundException.java
+│   ├── InsufficientBalanceException.java
+│   └── UnauthorizedException.java
+│
+├── security
+│   ├── JwtTokenProvider.java
+│   ├── CustomUserDetailsService.java
+│   └── UserPrincipal.java
+│
+├── util
+│   ├── AccountNumberGenerator.java
+│   ├── TransactionIdGenerator.java
+│   └── Constants.java
+│
+└── BankApplication.java

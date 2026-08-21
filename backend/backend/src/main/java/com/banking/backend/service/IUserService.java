@@ -1,0 +1,18 @@
+package com.banking.backend.service;
+
+import java.util.List;
+
+import com.banking.backend.model.User;
+
+public interface IUserService {
+
+	User addUser(User user);
+	
+	String addMultipleUsers(List<User> userls);
+	
+	User showUserById(Long id);
+	
+	List<User> showAllUser();
+	
+	
+}
