@@ -43,7 +43,7 @@ public class User {
         private  String email;
         
         @Column(nullable = false)
-        private Long phoneNo;
+        private String phoneNo;
         
         @JsonIgnore
         @ToString.Exclude
@@ -66,9 +66,11 @@ public class User {
         @Column(nullable = false)
         private int failedLoginAttempts = 0;
         
-        @OneToMany(mappedBy = "user", cascade = CascadeType.ALL , fetch = FetchType.LAZY , orphanRemoval = true)
+        @JsonIgnore
+        @OneToMany(mappedBy = "user",fetch = FetchType.LAZY)
         private List<Account> accounts;
         
+        @JsonIgnore
         @OneToMany(mappedBy = "user", cascade = CascadeType.ALL , fetch = FetchType.LAZY)
         private List<Loan> loans;
         

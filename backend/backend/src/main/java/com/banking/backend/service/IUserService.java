@@ -12,6 +12,12 @@ public interface IUserService {
 	
 	User showUserById(Long id);
 	
+	User findUserByEmail(String email);
+	
+	User updateUser(Long id, User user);
+	
+	void deactivateUser(Long id);
+	
 	List<User> showAllUser();
 	
 	

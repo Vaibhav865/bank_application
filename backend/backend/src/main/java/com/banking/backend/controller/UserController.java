@@ -1,5 +1,7 @@
 package com.banking.backend.controller;
 
+import com.banking.backend.config.CorsConfig;
+import com.banking.backend.service.UserServiceImp;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +16,11 @@ import com.banking.backend.service.IUserService;
 @RequestMapping("/user")
 public class UserController {
 
-    @Autowired
+	
+	@Autowired
     private IUserService userService;
+
+	
 
     // Create User
     @PostMapping("/create")
@@ -53,4 +58,49 @@ public class UserController {
 
         return new ResponseEntity<>(message, HttpStatus.CREATED);
     }
+    
+    
+    //find user by mail id
+    @GetMapping("/email/{email}")
+    public ResponseEntity<User> getUserByEmail(@PathVariable String email){ 	
+    	User user = userService.findUserByEmail(email);
+    	return new ResponseEntity<User>(user,HttpStatus.OK);
+    }
+    
+    
+    //update user 
+    @PutMapping("/update/{id}")
+    public ResponseEntity<User> updatedUser(
+    			@PathVariable Long id,
+    			@RequestBody User user
+    			){	
+    	User updatedUser = userService.updateUser(id, user);
+    	return new ResponseEntity<User> (updatedUser , HttpStatus.OK);
+    }
+    
+    //update userStatus
+    
+    @PutMapping("/deactivate/{id}")
+    public ResponseEntity<String> updateUserStatusById(@PathVariable Long id){
+    	userService.deactivateUser(id);
+    	return new ResponseEntity<String> ("User deactived successfully." , HttpStatus.OK);
+    }
+     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }

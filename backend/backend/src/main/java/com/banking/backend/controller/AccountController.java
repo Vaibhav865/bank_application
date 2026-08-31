@@ -3,6 +3,7 @@ package com.banking.backend.controller;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,10 +23,11 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/accounts")
-@RequiredArgsConstructor
+//@RequiredArgsConstructo
 public class AccountController {
 
-    private final IAccountService accountService;
+	@Autowired
+    private  IAccountService accountService;
 
     // POST /api/accounts
     @PostMapping

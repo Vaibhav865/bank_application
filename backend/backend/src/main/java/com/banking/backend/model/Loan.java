@@ -17,8 +17,8 @@ import lombok.Data;
 @Data
 public class Loan {
     @Id
-    @SequenceGenerator(sequenceName = "UserGenSqn" ,name = "UserGenSqn" , allocationSize = 1 , initialValue = 1)
-    @GeneratedValue(strategy = GenerationType.SEQUENCE , generator = "UserGenSqn")
+    @SequenceGenerator(sequenceName = "LoanIdGenSqn" ,name = "LoanIdGenSqn" , allocationSize = 1 , initialValue = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE , generator = "LoanIdGenSqn")
     private Long id ;
 
     private BigDecimal amount;

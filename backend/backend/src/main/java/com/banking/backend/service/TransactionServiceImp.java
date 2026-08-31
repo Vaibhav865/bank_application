@@ -1,5 +1,9 @@
 package com.banking.backend.service;
 
+import com.banking.backend.enums.AccountStatus;
+import com.banking.backend.exception.AccountNotFoundException;
+import com.banking.backend.exception.InsufficientBalanceException;
+import com.banking.backend.exception.InvalidTransferException;
 import com.banking.backend.exception.ResourceNotFoundException;
 import com.banking.backend.model.Account;
 import com.banking.backend.model.Transaction;
@@ -20,25 +24,56 @@ public class TransactionServiceImp implements ITransactionService {
 
     @Autowired
     private TransactionRepository transactionRepository;
-
+    
+    @Override
     @Transactional
     public String transferFunds(
             String fromAcc,
             String toAcc,
             BigDecimal amount) {
 
+        if (fromAcc.equals(toAcc)) {
+            throw new InvalidTransferException(
+                    "Sender and receiver can not be same"
+            );
+        }
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidTransferException(
+                    "Transfer amount must be greater than zero"
+            );
+        }
+
         Account sender = accountRepository
                 .findByAccountNumber(fromAcc)
                 .orElseThrow(() ->
-                        new RuntimeException("Sender account not found"));
+                        new AccountNotFoundException(
+                                "Sender account not found"
+                        ));
 
         Account receiver = accountRepository
                 .findByAccountNumber(toAcc)
                 .orElseThrow(() ->
-                        new RuntimeException("Receiver account not found"));
+                        new AccountNotFoundException(
+                                "Receiver account not found"
+                        ));
+
+        if (sender.getStatus() != AccountStatus.ACTIVE) {
+            throw new InvalidTransferException(
+                    "Sender account is not active"
+            );
+        }
+
+        if (receiver.getStatus() != AccountStatus.ACTIVE) {
+            throw new InvalidTransferException(
+                    "Receiver account is not active"
+            );
+        }
 
         if (sender.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("Insufficient balance!");
+            throw new InsufficientBalanceException(
+                    "Insufficient Balance"
+            );
         }
 
         sender.setBalance(
@@ -52,25 +87,55 @@ public class TransactionServiceImp implements ITransactionService {
         accountRepository.save(sender);
         accountRepository.save(receiver);
 
-        Transaction txn = new Transaction();
-        txn.setFromAccount(fromAcc);
-        txn.setToAccount(toAcc);
-//        txn.setAmount(amount);
-        txn.setDate(LocalDateTime.now());
+        Transaction transaction = new Transaction();
 
-        transactionRepository.save(txn);
+        transaction.setFromAccount(fromAcc);
+        transaction.setToAccount(toAcc);
+        transaction.setAmount(amount);
+        transaction.setDate(LocalDateTime.now());
+
+        transactionRepository.save(transaction);
 
         return "Transfer successful";
     }
-
+    
+    //get All transactions
     public List<Transaction> getAllTransaction() {
         return transactionRepository.findAll();
     }
 
-	@Override
-	public String transferFunds(String fromAcc, String toAcc, Double amount) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    //get transaction by account number
+    public List<Transaction> getTransactionHistory(String accountNumber){
+    	
+    	accountRepository.findByAccountNumber(accountNumber)
+    					 .orElseThrow(
+    							 () ->  new AccountNotFoundException("Account not found: "+ accountNumber)
+    							 );
+    	
+		return 	transactionRepository
+				.findByFromAccountOrToAccount(accountNumber, accountNumber);
+    	
+    }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
