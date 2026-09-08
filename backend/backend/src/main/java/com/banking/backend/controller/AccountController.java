@@ -6,30 +6,24 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 import com.banking.backend.dto.request.CreateAccountRequest;
 import com.banking.backend.dto.response.AccountResponse;
 import com.banking.backend.service.IAccountService;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/accounts")
-//@RequiredArgsConstructo
 public class AccountController {
 
-	@Autowired
-    private  IAccountService accountService;
+    @Autowired
+    private IAccountService accountService;
 
-    // POST /api/accounts
+    // Create Account
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(
             @Valid @RequestBody CreateAccountRequest req) {
@@ -39,7 +33,8 @@ public class AccountController {
                 .body(accountService.createAccount(req));
     }
 
-    // GET /api/accounts/user/{userId}
+    // Get accounts of a user
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<AccountResponse>> findAccountsByUser(
             @PathVariable Long userId) {
@@ -50,7 +45,8 @@ public class AccountController {
         return ResponseEntity.ok(accounts);
     }
 
-    // GET /api/accounts/{accountNumber}
+    // Get account by account number
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{accountNumber}")
     public ResponseEntity<AccountResponse> getAccountByAccountNumber(
             @PathVariable String accountNumber) {
@@ -61,7 +57,8 @@ public class AccountController {
         return ResponseEntity.ok(account);
     }
 
-    // GET /api/accounts/{accountNumber}/balance
+    // Get account balance
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{accountNumber}/balance")
     public ResponseEntity<BigDecimal> getAccountBalance(
             @PathVariable String accountNumber) {
@@ -72,7 +69,8 @@ public class AccountController {
         return ResponseEntity.ok(balance);
     }
 
-    // PUT /api/accounts/{id}/close
+    // Close account
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/close")
     public ResponseEntity<String> closeAccount(
             @PathVariable Long id) {

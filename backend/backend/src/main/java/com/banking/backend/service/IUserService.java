@@ -2,6 +2,7 @@ package com.banking.backend.service;
 
 import java.util.List;
 
+import com.banking.backend.dto.response.LoginResponse;
 import com.banking.backend.model.User;
 
 public interface IUserService {
@@ -20,5 +21,5 @@ public interface IUserService {
 	
 	List<User> showAllUser();
 	
-	
+	LoginResponse login(String email, String password);
 }

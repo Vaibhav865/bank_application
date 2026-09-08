@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.banking.backend.model.User;
@@ -25,6 +26,7 @@ public class UserController {
     // Create User
     @PostMapping("/create")
     public ResponseEntity<User> createUser(@RequestBody User user) {
+//        System.out.println("CONTROLLER PASSWORD = " + user.getPassword());
 
         User savedUser = userService.addUser(user);
 
@@ -41,6 +43,7 @@ public class UserController {
     }
 
     // Get all Users
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/all")
     public ResponseEntity<List<User>> getAllUsers() {
 
@@ -79,28 +82,12 @@ public class UserController {
     }
     
     //update userStatus
-    
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/deactivate/{id}")
     public ResponseEntity<String> updateUserStatusById(@PathVariable Long id){
     	userService.deactivateUser(id);
     	return new ResponseEntity<String> ("User deactived successfully." , HttpStatus.OK);
     }
      
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     
 }

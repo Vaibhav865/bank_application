@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 public class Transaction {
     @Id
     @SequenceGenerator(sequenceName = "TransactionGenSqn" ,name = "TransactionGenSqn" , allocationSize = 1 , initialValue = 1)
-    @GeneratedValue(strategy = GenerationType.SEQUENCE , generator = "UserGenSqn")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE , generator = "TransactionGenSqn")
     private long id;
 
     private  String fromAccount;
