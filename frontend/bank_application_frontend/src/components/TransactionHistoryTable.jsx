@@ -1,195 +1,356 @@
-import React from 'react'
-import TablePagination from './TablePagination'
+import React, { useEffect, useState } from "react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
+import { getAccountsByUser } from "../api/accountApi";
+import { getTransactionHistory } from "../api/transactionApi";
 
 function TransactionHistoryTable() {
 
-    const transactions = [
-        {
-            id: 1,
-            transactionId: "TRX-8921-A",
-            date: "Oct 24, 2023",
-            time: "14:32 PM",
-            description: "Cloud Services Inc.",
-            category: "Expense",
-            account: "Checking Account",
-            amount: 1250.0,
-            type: "debit",
-            status: "COMPLETED",
-            icon: "CS"
-        },
-        {
-            id: 2,
-            transactionId: "TRX-8922-B",
-            date: "Oct 23, 2023",
-            time: "09:15 AM",
-            description: "Salary Deposit",
-            category: "Income",
-            account: "Global Payroll",
-            amount: 4800.0,
-            type: "credit",
-            status: "COMPLETED",
-            icon: "SD"
-        },
-        {
-            id: 3,
-            transactionId: "TRX-8923-C",
-            date: "Oct 22, 2023",
-            time: "16:45 PM",
-            description: "Federal Tax Payment",
-            category: "Tax Payment",
-            account: "Savings Account",
-            amount: 3100.0,
-            type: "debit",
-            status: "FAILED",
-            icon: "FT"
-        },
-        {
-            id: 4,
-            transactionId: "TRX-8924-D",
-            date: "Oct 21, 2023",
-            time: "11:00 AM",
-            description: "Alex Johnson",
-            category: "Transfer",
-            account: "Checking Account",
-            amount: 150.0,
-            type: "debit",
-            status: "PENDING",
-            icon: "AJ"
-        },
-        {
-            id: 5,
-            transactionId: "TRX-8925-E",
-            date: "Oct 22, 2023",
-            time: "18:10 PM",
-            description: "Grocery Store",
-            category: "Expense",
-            account: "Checking Account",
-            amount: 145.2,
-            type: "debit",
-            status: "COMPLETED",
-            icon: "GS"
-        },
-        {
-            id: 6,
-            transactionId: "TRX-8926-F",
-            date: "Oct 21, 2023",
-            time: "08:30 AM",
-            description: "Electric Bill",
-            category: "Utility",
-            account: "Checking Account",
-            amount: 85.0,
-            type: "debit",
-            status: "PENDING",
-            icon: "EB"
-        },
-        {
-            id: 7,
-            transactionId: "TRX-8927-G",
-            date: "Oct 19, 2023",
-            time: "15:20 PM",
-            description: "Online Transfer to Jane",
-            category: "Transfer",
-            account: "Checking Account",
-            amount: 500.0,
-            type: "debit",
-            status: "COMPLETED",
-            icon: "OT"
-        }
-    ];
+    const [transactions, setTransactions] = useState([]);
+    const [userAccounts, setUserAccounts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    // export default transactions;
+    useEffect(() => {
 
+        const loadTransactions = async () => {
+
+            try {
+
+                // Get logged-in user's ID
+                const userId = localStorage.getItem("userId");
+
+                if (!userId) {
+                    setError("User ID not found. Please login again.");
+                    setLoading(false);
+                    return;
+                }
+
+
+                // STEP 1: Get user's accounts
+                const accountResponse = await getAccountsByUser(userId);
+
+                const accounts = accountResponse.data;
+
+
+                setUserAccounts(accounts);
+
+                // If user has no accounts
+                if (accounts.length === 0) {
+                    setTransactions([]);
+                    setLoading(false);
+                    return;
+                }
+
+                // STEP 2: Get transaction history of every account
+                const transactionResponses = await Promise.all(
+                    accounts.map((account) =>
+                        getTransactionHistory(account.accountNumber)
+                    )
+                );
+
+             
+
+                // STEP 3: Combine all transactions
+                const allTransactions = transactionResponses.flatMap(
+                    (response) => response.data
+                );
+
+
+                // STEP 4: Remove duplicate transactions
+                const uniqueTransactions = Array.from(
+                    new Map(
+                        allTransactions.map((transaction) => [
+                            transaction.id,
+                            transaction
+                        ])
+                    ).values()
+                );
+
+                // STEP 5: Sort newest transaction first
+                uniqueTransactions.sort(
+                    (a, b) =>
+                        new Date(b.date) - new Date(a.date)
+                );
+
+                setTransactions(uniqueTransactions);
+
+            } catch (err) {
+
+                console.error("Transaction History Error:", err);
+
+                console.error(
+                    "Status:",
+                    err.response?.status
+                );
+
+                console.error(
+                    "Response:",
+                    err.response?.data
+                );
+
+                setError(
+                    err.response?.data?.message ||
+                    "Failed to load transaction history."
+                );
+
+            } finally {
+
+                setLoading(false);
+
+            }
+        };
+
+        loadTransactions();
+
+    }, []);
+
+
+    // Loading
+    if (loading) {
+        return (
+            <div className="bg-[#16233d] border border-slate-700 rounded-3xl p-10 mt-6 text-center text-white">
+                Loading transactions...
+            </div>
+        );
+    }
+
+
+    // Error
+    if (error) {
+        return (
+            <div className="bg-[#16233d] border border-red-500 rounded-3xl p-10 mt-6 text-center text-red-400">
+                {error}
+            </div>
+        );
+    }
+
+
+    // No transactions
+    if (transactions.length === 0) {
+        return (
+            <div className="bg-[#16233d] border border-slate-700 rounded-3xl p-10 mt-6 text-center text-slate-400">
+                No transactions found.
+            </div>
+        );
+    }
+
+
+    // Account numbers belonging to logged-in user
+    const userAccountNumbers = userAccounts.map(
+        (account) => account.accountNumber
+    );
 
 
     return (
-        <>
-            <div className="rounded-3xl border-[1px] border-slate-700 bg-[#16233d] overflow-hidden">
-                <table className="w-full border-separate border-spacing-">
-                    <thead>
-                        <tr className="border-b border-slate-700 text-left text-xs uppercase text-slate-400">
-                            <th className="px-6 py-4">Transaction ID</th>
-                            <th className="px-6 py-4">Date & Time</th>
-                            <th className="px-6 py-4">Description</th>
-                            <th className="px-6 py-4">Account</th>
-                            <th className="px-6 py-4">Amount</th>
-                            <th className="px-6 py-4">Status</th>
+        <div className="bg-[#16233d] border border-slate-700 rounded-3xl mt-6 overflow-hidden">
+
+            <div className="overflow-x-auto">
+
+                <table className="w-full">
+
+                    <thead className="bg-[#111c31]">
+
+                        <tr className="text-left text-slate-400 text-sm">
+
+                            <th className="px-6 py-4">
+                                Transaction
+                            </th>
+
+                            <th className="px-6 py-4">
+                                Date
+                            </th>
+
+                            <th className="px-6 py-4">
+                                Account
+                            </th>
+
+                            <th className="px-6 py-4">
+                                Type
+                            </th>
+
+                            <th className="px-6 py-4">
+                                Amount
+                            </th>
+
+                            <th className="px-6 py-4">
+                                Status
+                            </th>
+
                         </tr>
+
                     </thead>
 
-                    <tbody className='divide-y divide-slate-700'>
-                        {transactions.map((tx) => (
-                            <tr
-                                key={tx.id}
-                                className=" border-1 hover:bg-slate-800/30   last:border-b-0"
-                            >
-                                <td className="px-6 py-1 text-sm text-slate-300">
-                                    {tx.transactionId}
-                                </td>
 
-                                <td className="px-6 py-1">
-                                    <p className="font-semibold text-white">{tx.date}</p>
-                                    <p className="text-xs text-slate-400">{tx.time}</p>
-                                </td>
+                    <tbody>
 
-                                <td className="px-6 py-1">
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-10 w-10 rounded-full bg-blue-900 flex items-center justify-center text-xs font-bold text-blue-300">
-                                            {tx.icon}
-                                        </div>
+                        {transactions.map((transaction) => {
 
-                                        <div>
-                                            <p className="font-semibold text-white">
-                                                {tx.description}
-                                            </p>
-                                            <p className="text-xs text-slate-400">
-                                                {tx.category}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </td>
+                            // Check whether user's account was sender
+                            const isDebit =
+                                userAccountNumbers.includes(
+                                    transaction.fromAccount
+                                );
 
-                                <td className="px-6 py-1 text-sm text-white">
-                                    {tx.account}
-                                </td>
+                            // Check whether user's account was receiver
+                            const isCredit =
+                                userAccountNumbers.includes(
+                                    transaction.toAccount
+                                ) && !isDebit;
 
-                                <td
-                                    className={`px-6 py-1 font-semibold ${tx.type === "credit"
-                                        ? "text-emerald-400"
-                                        : "text-white"
-                                        }`}
+
+                            const accountNumber = isDebit
+                                ? transaction.fromAccount
+                                : transaction.toAccount;
+
+
+                            const description = isDebit
+                                ? `Transfer to ${transaction.toAccount}`
+                                : `Transfer from ${transaction.fromAccount}`;
+
+
+                            const type = isDebit
+                                ? "Debit"
+                                : "Credit";
+
+
+                            return (
+
+                                <tr
+                                    key={transaction.id}
+                                    className="border-t border-slate-700 text-white hover:bg-[#1b2b48]"
                                 >
-                                    {tx.type === "credit" ? "+" : "-"}$
-                                    {tx.amount.toLocaleString()}
-                                </td>
 
-                                <td className="px-6 py-1">
-                                    <span
-                                        className={`rounded-full px-3 py-1 text-xs font-semibold ${tx.status === "COMPLETED"
-                                            ? "bg-emerald-900/40 text-emerald-400"
-                                            : tx.status === "FAILED"
-                                                ? "bg-red-900/40 text-red-400"
-                                                : "bg-orange-900/40 text-orange-400"
+                                    {/* Transaction */}
+                                    <td className="px-2 py-2">
+
+                                        <div className="flex items-center gap-3">
+
+                                            <div
+                                                className={`p-2 rounded-full ${
+                                                    isDebit
+                                                        ? "bg-red-500/10"
+                                                        : "bg-green-500/10"
+                                                }`}
+                                            >
+
+                                                {isDebit ? (
+                                                    <ArrowUpRight
+                                                        className="w-5 h-5 text-red-400"
+                                                    />
+                                                ) : (
+                                                    <ArrowDownLeft
+                                                        className="w-5 h-5 text-green-400"
+                                                    />
+                                                )}
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <p className="font-medium">
+                                                    {description}
+                                                </p>
+
+                                                <p className="text-xs text-slate-500">
+                                                    Transaction ID: #{transaction.id}
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    {/* Date */}
+                                    <td className="px-2 py-2">
+
+                                        <p className="text-sm text-slate-300">
+                                            {new Date(
+                                                transaction.date
+                                            ).toLocaleDateString("en-IN")}
+                                        </p>
+
+                                        <p className="text-xs text-slate-500">
+                                            {new Date(
+                                                transaction.date
+                                            ).toLocaleTimeString("en-IN")}
+                                        </p>
+
+                                    </td>
+
+
+                                    {/* Account */}
+                                    <td className="px-2 py-2">
+
+                                        <p className="text-sm text-slate-300">
+                                            {accountNumber}
+                                        </p>
+
+                                    </td>
+
+
+                                    {/* Type */}
+                                    <td className="px-6 py-5">
+
+                                        <span
+                                            className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                                isDebit
+                                                    ? "bg-red-500/10 text-red-400"
+                                                    : "bg-green-500/10 text-green-400"
                                             }`}
-                                    >
-                                        {tx.status}
-                                    </span>
-                                </td>
-                            </tr>
-                        ))}
+                                        >
+                                            {type}
+                                        </span>
+
+                                    </td>
+
+
+                                    {/* Amount */}
+                                    <td className="px-6 py-5">
+
+                                        <p
+                                            className={`font-semibold ${
+                                                isDebit
+                                                    ? "text-red-400"
+                                                    : "text-green-400"
+                                            }`}
+                                        >
+                                            {isDebit ? "- " : "+ "}
+                                            ₹
+                                            {Number(
+                                                transaction.amount
+                                            ).toLocaleString("en-IN")}
+                                        </p>
+
+                                    </td>
+
+
+                                    {/* Status */}
+                                    <td className="px-6 py-5">
+
+                                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-400">
+                                            COMPLETED
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            );
+
+                        })}
+
                     </tbody>
+
                 </table>
-                <div className="  border-slate-700 h-20 bg-[#16233d] overflow-hidden">
-                    <table className="w-full">
-                    <TablePagination />
-                    </table>
 
-                </div>
             </div>
-            );
-        </>
 
-    )
+        </div>
+    );
 }
 
-export default TransactionHistoryTable
+export default TransactionHistoryTable;

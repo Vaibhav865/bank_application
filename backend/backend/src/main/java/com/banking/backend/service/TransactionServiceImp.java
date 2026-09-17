@@ -1,5 +1,17 @@
 package com.banking.backend.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+//import org.springframework.security.core.userdetails.User;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.banking.backend.enums.AccountStatus;
 import com.banking.backend.exception.AccountNotFoundException;
 import com.banking.backend.exception.InsufficientBalanceException;
@@ -7,15 +19,10 @@ import com.banking.backend.exception.InvalidTransferException;
 import com.banking.backend.exception.ResourceNotFoundException;
 import com.banking.backend.model.Account;
 import com.banking.backend.model.Transaction;
+import com.banking.backend.model.User;
 import com.banking.backend.repository.AccountRepository;
 import com.banking.backend.repository.TransactionRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
+import com.banking.backend.repository.UserRepository;
 
 @Service
 public class TransactionServiceImp implements ITransactionService {
@@ -24,6 +31,23 @@ public class TransactionServiceImp implements ITransactionService {
 
     @Autowired
     private TransactionRepository transactionRepository;
+    
+    @Autowired
+    private UserRepository userRepository;
+    
+    
+    private User getLoggedInUser() {
+    	Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    	
+    	String email = authentication.getName();
+    	
+    	return userRepository
+    						.findByEmail(email)
+    						.orElseThrow(
+    								() -> new ResourceNotFoundException("Logged In user not found"
+    						));
+    }
+    
     
     @Override
     @Transactional
@@ -50,6 +74,7 @@ public class TransactionServiceImp implements ITransactionService {
                         new AccountNotFoundException(
                                 "Sender account not found"
                         ));
+        
 
         Account receiver = accountRepository
                 .findByAccountNumber(toAcc)
@@ -58,6 +83,14 @@ public class TransactionServiceImp implements ITransactionService {
                                 "Receiver account not found"
                         ));
 
+        User loggedInUser = getLoggedInUser();
+        
+        if(loggedInUser.getRole().name().equals("USER")
+        	&& ! sender.getUser().getId().equals(loggedInUser.getId())
+        	) {
+        	throw new AccessDeniedException("You are not allowed to transfer money from this account");
+        }
+        
         if (sender.getStatus() != AccountStatus.ACTIVE) {
             throw new InvalidTransferException(
                     "Sender account is not active"
@@ -107,10 +140,22 @@ public class TransactionServiceImp implements ITransactionService {
     //get transaction by account number
     public List<Transaction> getTransactionHistory(String accountNumber){
     	
-    	accountRepository.findByAccountNumber(accountNumber)
-    					 .orElseThrow(
-    							 () ->  new AccountNotFoundException("Account not found: "+ accountNumber)
-    							 );
+    
+    	Account account = accountRepository
+    						.findByAccountNumber(accountNumber)
+    						.orElseThrow(
+    						() ->  new AccountNotFoundException("Account not found: "+ accountNumber));
+    	
+    	User loggedInUser = getLoggedInUser();
+    	
+    	if(loggedInUser.getRole().name().equals("USER")
+    		&& !account.getUser().getId().equals(loggedInUser.getId())) {
+    		
+    		 throw new AccessDeniedException(
+    	                "You are not allowed to view this account's transactions"
+    	        );
+    		
+    	}
     	
 		return 	transactionRepository
 				.findByFromAccountOrToAccount(accountNumber, accountNumber);

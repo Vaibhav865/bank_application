@@ -1,15 +1,21 @@
 package com.banking.backend.controller;
 
-import com.banking.backend.config.CorsConfig;
-import com.banking.backend.service.UserServiceImp;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import com.banking.backend.dto.request.ChangePasswordRequest;
 import com.banking.backend.model.User;
 import com.banking.backend.service.IUserService;
 
@@ -71,14 +77,16 @@ public class UserController {
     }
     
     
-    //update user 
+    // Update User
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PutMapping("/update/{id}")
     public ResponseEntity<User> updatedUser(
-    			@PathVariable Long id,
-    			@RequestBody User user
-    			){	
-    	User updatedUser = userService.updateUser(id, user);
-    	return new ResponseEntity<User> (updatedUser , HttpStatus.OK);
+            @PathVariable Long id,
+            @RequestBody User user
+    ) {
+        User updatedUser = userService.updateUser(id, user);
+
+        return new ResponseEntity<>(updatedUser, HttpStatus.OK);
     }
     
     //update userStatus
@@ -89,5 +97,23 @@ public class UserController {
     	return new ResponseEntity<String> ("User deactived successfully." , HttpStatus.OK);
     }
      
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PutMapping("/change-password")
+    public ResponseEntity<?> changePassword(
+            @RequestBody ChangePasswordRequest request
+    ) {
+    		
+    	IO.println("User COntroller ChangePass(Start)");
+    	
+        userService.changePassword(
+                request.getCurrentPassword(),
+                request.getNewPassword()
+        );
+
+        IO.println("User COntroller ChangePass(end)");
+        return ResponseEntity.ok(
+                Map.of("message", "Password updated successfully")
+        );
+    }
     
 }

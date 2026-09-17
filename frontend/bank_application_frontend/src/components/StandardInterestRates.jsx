@@ -1,15 +1,15 @@
 import React from 'react'
-import { Percent ,Info} from "lucide-react";
+import { Percent, Info } from "lucide-react";
 
 
 function StandardInterestRates() {
 
-const rates = [
-  { loan: "Mortgage Loan", rate: "4.5% - 5.8% APR" },
-  { loan: "Business Loan", rate: "5.2% - 7.5% APR" },
-  { loan: "Auto Loan", rate: "3.8% - 6.2% APR" },
-  { loan: "Personal Loan", rate: "6.5% - 12.0% APR" },
-];
+    const rates = [
+        { loan: "Mortgage Loan", rate: "4.5% - 5.8% APR" },
+        { loan: "Business Loan", rate: "5.2% - 7.5% APR" },
+        { loan: "Auto Loan", rate: "3.8% - 6.2% APR" },
+        { loan: "Personal Loan", rate: "6.5% - 12.0% APR" },
+    ];
 
     return (
         <>
@@ -22,24 +22,26 @@ const rates = [
                 <div className="mt-2 border-t border-slate-700"></div>
 
                 <div>
-                    {
-                        rates.map((item, index) => (
-                            <div>
-                            <div key={index} className="flex items-center justify-between gap-2 mt-2">
-                                <span className="text-sm leading-4 text-slate-300">{item.loan}</span>
-                                <span className="text-sm font-semibold">{item.rate}</span>
+                    {rates.map((item, index) => (
+                        <div key={index}>
+                            <div className="flex items-center justify-between gap-2 mt-2">
+                                <span className="text-sm leading-4 text-slate-300">
+                                    {item.loan}
+                                </span>
 
+                                <span className="text-sm font-semibold">
+                                    {item.rate}
+                                </span>
                             </div>
+
                             <div className="mt-2 border-t border-slate-700"></div>
-                            </div>
-                                
-                        ))
-                    }
+                        </div>
+                    ))}
 
                 </div>
 
                 <div className='flex rounded-2xl mt-1 text-slate-500 p-2 gap-2 bg-[#1D2640]'  >
-                    <Info/>
+                    <Info />
                     <p className='text-[12px]'>Interest rate options and standard APR ranges depend strictly on personal credit rating scores.</p>
 
                 </div>

@@ -22,4 +22,6 @@ public interface IUserService {
 	List<User> showAllUser();
 	
 	LoginResponse login(String email, String password);
+	
+	void changePassword(String currentPassword, String newPassword);
 }

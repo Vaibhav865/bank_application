@@ -1,30 +1,65 @@
-import React from 'react'
-import { Search, BellDot , LogOut } from 'lucide-react'
-
+import React from "react";
+import { Search, BellDot, LogOut } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 function Navbar() {
+
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        // Remove authentication data
+        localStorage.removeItem("token");
+        localStorage.removeItem("email");
+        localStorage.removeItem("userId");
+        localStorage.removeItem("role");
+        localStorage.removeItem("name");
+
+        // Redirect to login page
+        navigate("/");
+    };
+
     return (
-        <nav className="flex items-center  bg-[#1D293D] fixed top-0 left-0 h-16 w-full pl-[5%] pr-[5%] ">
-         <div className='flex justify-between  w-full align-middle items-center'>
+        <nav className="flex items-center bg-[#1D293D] fixed top-0 left-0 h-16 w-full pl-[5%] pr-[5%]">
 
-            <div className="">
-                <span className='text-2xl text-[#4FA0FD]'>Smart Banking System</span>
-            </div>
+            <div className="flex justify-between w-full align-middle items-center">
 
-            <div className=" gap-6 text-amber-50 flex items-center  ">
-                <div className='flex gap-2  h-8 justify-center  items-center border rounded-full'>
-                    <Search className='m-2 w-4 h-4'/>
-                    <input className='w-60 text-[10px] outline-none p-1 rounded-2xl' type="text" placeholder="Search Transaction ,ID or card.." />
+                <div>
+                    <span className="text-2xl text-[#4FA0FD]">
+                        Smart Banking System
+                    </span>
                 </div>
-                <BellDot/>
-                <img className='w-8 h-8 rounded-full'  src="data:image/jpeg;base64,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" alt="" />
-                <LogOut/>
-            </div>
 
-         </div>
+                <div className="gap-6 text-amber-50 flex items-center">
+
+                    <div className="flex gap-2 h-8 justify-center items-center border rounded-full">
+                        <Search className="m-2 w-4 h-4" />
+
+                        <input
+                            className="w-60 text-[10px] outline-none p-1 rounded-2xl"
+                            type="text"
+                            placeholder="Search Transaction ,ID or card.."
+                        />
+                    </div>
+
+                    <BellDot />
+
+                    <img
+                        className="w-8 h-8 rounded-full"
+                        src="YOUR_EXISTING_IMAGE"
+                        alt="Profile"
+                    />
+
+                    <LogOut
+                        className="cursor-pointer hover:text-red-400 transition"
+                        onClick={handleLogout}
+                    />
+
+                </div>
+
+            </div>
 
         </nav>
-    )
+    );
 }
 
-export default Navbar
+export default Navbar;

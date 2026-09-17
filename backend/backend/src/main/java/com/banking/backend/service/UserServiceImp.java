@@ -15,6 +15,10 @@ import com.banking.backend.exception.ResourceNotFoundException;
 import com.banking.backend.model.User;
 import com.banking.backend.repository.UserRepository;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.AccessDeniedException;
+
 @Service
 public class UserServiceImp implements IUserService {
 	@Autowired
@@ -62,15 +66,43 @@ public class UserServiceImp implements IUserService {
 				.orElseThrow( () -> new ResourceNotFoundException("User not found with email: " + email));
 	}
 
+	
 	@Override
 	public User updateUser(Long id, User user) {
-		User existingUser = userRepo.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("User not found with id :" + id));
-		
-		existingUser.setName(user.getName());
-		existingUser.setEmail(user.getEmail());
-		existingUser.setPhoneNo(user.getPhoneNo());
-		return userRepo.save(existingUser);
+
+	    User existingUser = userRepo.findById(id)
+	            .orElseThrow(() ->
+	                    new ResourceNotFoundException(
+	                            "User not found with id: " + id
+	                    )
+	            );
+
+	    Authentication authentication =
+	            SecurityContextHolder.getContext().getAuthentication();
+
+	    String loggedInEmail = authentication.getName();
+
+	    User loggedInUser = userRepo.findByEmail(loggedInEmail)
+	            .orElseThrow(() ->
+	                    new ResourceNotFoundException(
+	                            "Logged in user not found"
+	                    )
+	            );
+
+	    // USER can update only their own profile
+	    if (loggedInUser.getRole().name().equals("USER")
+	            && !loggedInUser.getId().equals(id)) {
+
+	        throw new AccessDeniedException(
+	                "You are not allowed to update another user's profile"
+	        );
+	    }
+
+	    existingUser.setName(user.getName());
+	    existingUser.setEmail(user.getEmail());
+	    existingUser.setPhoneNo(user.getPhoneNo());
+
+	    return userRepo.save(existingUser);
 	}
 
 	@Override
@@ -107,5 +139,58 @@ public class UserServiceImp implements IUserService {
 	}
 	
 	
+	@Override
+	public void changePassword(String currentPassword, String newPassword) {
+	
+			Authentication authentication = SecurityContextHolder
+											 .getContext()
+											 .getAuthentication();
+			
+			IO.println("service changepss () start");
+			String email = authentication.getName();
+			
+			User loggedInUser = userRepo.findByEmail(email)
+										.orElseThrow(() -> 
+											new ResourceNotFoundException("Logged in user not found")
+										);
+			
+			if(!passwordEncoder.matches(currentPassword, loggedInUser.getPassword())) {
+				throw new IllegalArgumentException(
+		                "Current password is incorrect"
+		        );
+			}
+				
+			if(newPassword == null || newPassword.trim().isEmpty()) {
+				throw new IllegalArgumentException(
+		                "New password cannot be empty"
+		        );
+			}
+			
+			if (newPassword.length() < 8) {
+		        throw new IllegalArgumentException(
+		                "New password must contain at least 8 characters"
+		        );
+		    }
+
+		    if (passwordEncoder.matches(
+		            newPassword,
+		            loggedInUser.getPassword()
+		    )) {
+		        throw new IllegalArgumentException(
+		                "New password must be different from current password"
+		        );
+		    }
+
+		    loggedInUser.setPassword(
+		            passwordEncoder.encode(newPassword)
+		    );
+
+		    userRepo.save(loggedInUser);
+		    IO.println("service changepss () end");
+		
+			
+	}
 
 }
+
+

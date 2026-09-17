@@ -15,4 +15,5 @@ public interface ILoanService {
 
     public Loan rejectLoan(Long id);
 
+    List<Loan> getMyLoans();
 }

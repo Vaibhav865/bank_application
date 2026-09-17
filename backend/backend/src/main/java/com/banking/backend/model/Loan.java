@@ -23,6 +23,7 @@ public class Loan {
 
     private BigDecimal amount;
     private String status;
+    
     private String reason;
     private LocalDateTime appliedOn;
 

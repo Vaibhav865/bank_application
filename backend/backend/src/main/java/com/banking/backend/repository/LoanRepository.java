@@ -11,4 +11,6 @@ public interface LoanRepository extends JpaRepository<Loan,Long> {
 
         List<Loan> findByUser(User user);
         List<Loan> findByStatus(String status);
+        
+        List<Loan> findByUserId(Long userId);
 }

@@ -1,12 +1,34 @@
 import React from "react";
 import { Wallet, ArrowLeftRight, House, Hourglass } from "lucide-react";
 
-function DashboardStatus() {
+function DashboardStatus({
+  accounts,
+  totalBalance,
+  transactionCount,
+  activeLoanCount,
+  pendingLoanCount
+}) {
   const data = [
-    { title: "Total Balance", icon: Wallet, amount: "$300,000" },
-    { title: "Total Transactions", icon: ArrowLeftRight, amount: "124" },
-    { title: "Active Loans", icon: House, amount: "2" },
-    { title: "Pending Loans", icon: Hourglass, amount: "3" },
+    {
+      title: "Total Balance",
+      icon: Wallet,
+      amount: `₹${totalBalance.toLocaleString("en-IN")}`,
+    },
+    {
+      title: "Total Transactions",
+      icon: ArrowLeftRight,
+      amount: transactionCount,
+    },
+    {
+      title: "Active Loans",
+      icon: House,
+      amount: activeLoanCount,
+    },
+    {
+      title: "Pending Loans",
+      icon: Hourglass,
+      amount: pendingLoanCount,
+    },
   ];
 
   return (

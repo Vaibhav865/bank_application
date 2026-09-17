@@ -19,7 +19,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
 
-	 @Autowired
+	 	@Autowired
 	    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
 	    @Bean
